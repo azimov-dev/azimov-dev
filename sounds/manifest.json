@@ -1,0 +1,527 @@
+{
+ "theme": null,
+ "format": "ogg",
+ "formats": [
+  "ogg",
+  "mp3"
+ ],
+ "sounds": [
+  {
+   "name": "engine",
+   "file": "engine.ogg",
+   "files": [
+    "engine.ogg",
+    "engine.mp3"
+   ],
+   "sound": "car_engine/start",
+   "dur_s": 3.642,
+   "lufs_max": -15.3,
+   "loop": false,
+   "ok": true,
+   "member": {
+    "n": 1,
+    "of": 3,
+    "recording": "recording 1 of 3"
+   }
+  },
+  {
+   "name": "skid",
+   "file": "skid.ogg",
+   "files": [
+    "skid.ogg",
+    "skid.mp3"
+   ],
+   "sound": "tyres/screech",
+   "dur_s": 2.075,
+   "lufs_max": -14.1,
+   "loop": false,
+   "ok": true,
+   "member": {
+    "n": 1,
+    "of": 1,
+    "recording": "recording 1 of 1"
+   }
+  },
+  {
+   "name": "hit-light_1",
+   "file": "hit-light_1.ogg",
+   "files": [
+    "hit-light_1.ogg",
+    "hit-light_1.mp3"
+   ],
+   "sound": "hit/wood",
+   "dur_s": 0.28,
+   "lufs_max": -22.0,
+   "loop": false,
+   "ok": true
+  },
+  {
+   "name": "hit-light_2",
+   "file": "hit-light_2.ogg",
+   "files": [
+    "hit-light_2.ogg",
+    "hit-light_2.mp3"
+   ],
+   "sound": "hit/wood",
+   "dur_s": 0.275,
+   "lufs_max": -22.4,
+   "loop": false,
+   "ok": true
+  },
+  {
+   "name": "hit-light_3",
+   "file": "hit-light_3.ogg",
+   "files": [
+    "hit-light_3.ogg",
+    "hit-light_3.mp3"
+   ],
+   "sound": "hit/wood",
+   "dur_s": 0.277,
+   "lufs_max": -22.4,
+   "loop": false,
+   "ok": true
+  },
+  {
+   "name": "hit-light_4",
+   "file": "hit-light_4.ogg",
+   "files": [
+    "hit-light_4.ogg",
+    "hit-light_4.mp3"
+   ],
+   "sound": "hit/wood",
+   "dur_s": 0.284,
+   "lufs_max": -22.0,
+   "loop": false,
+   "ok": true
+  },
+  {
+   "name": "hit-heavy_1",
+   "file": "hit-heavy_1.ogg",
+   "files": [
+    "hit-heavy_1.ogg",
+    "hit-heavy_1.mp3"
+   ],
+   "sound": "impact/car",
+   "dur_s": 0.581,
+   "lufs_max": -23.0,
+   "loop": false,
+   "ok": true,
+   "member": {
+    "n": 1,
+    "of": 2,
+    "recording": "recording 1 of 2"
+   }
+  },
+  {
+   "name": "hit-heavy_2",
+   "file": "hit-heavy_2.ogg",
+   "files": [
+    "hit-heavy_2.ogg",
+    "hit-heavy_2.mp3"
+   ],
+   "sound": "impact/car",
+   "dur_s": 0.584,
+   "lufs_max": -22.8,
+   "loop": false,
+   "ok": true,
+   "member": {
+    "n": 2,
+    "of": 2,
+    "recording": "recording 2 of 2"
+   }
+  },
+  {
+   "name": "hit-heavy_3",
+   "file": "hit-heavy_3.ogg",
+   "files": [
+    "hit-heavy_3.ogg",
+    "hit-heavy_3.mp3"
+   ],
+   "sound": "impact/car",
+   "dur_s": 0.582,
+   "lufs_max": -22.8,
+   "loop": false,
+   "ok": true,
+   "member": {
+    "n": 1,
+    "of": 2,
+    "recording": "recording 1 of 2"
+   }
+  },
+  {
+   "name": "thud_1",
+   "file": "thud_1.ogg",
+   "files": [
+    "thud_1.ogg",
+    "thud_1.mp3"
+   ],
+   "sound": "hit/drop",
+   "dur_s": 0.21,
+   "lufs_max": -22.2,
+   "loop": false,
+   "ok": true,
+   "member": {
+    "n": 1,
+    "of": 2,
+    "recording": "recording 1 of 2"
+   }
+  },
+  {
+   "name": "thud_2",
+   "file": "thud_2.ogg",
+   "files": [
+    "thud_2.ogg",
+    "thud_2.mp3"
+   ],
+   "sound": "hit/drop",
+   "dur_s": 0.207,
+   "lufs_max": -22.2,
+   "loop": false,
+   "ok": true,
+   "member": {
+    "n": 2,
+    "of": 2,
+    "recording": "recording 2 of 2"
+   }
+  },
+  {
+   "name": "thud_3",
+   "file": "thud_3.ogg",
+   "files": [
+    "thud_3.ogg",
+    "thud_3.mp3"
+   ],
+   "sound": "hit/drop",
+   "dur_s": 0.209,
+   "lufs_max": -22.0,
+   "loop": false,
+   "ok": true,
+   "member": {
+    "n": 1,
+    "of": 2,
+    "recording": "recording 1 of 2"
+   }
+  },
+  {
+   "name": "splash_1",
+   "file": "splash_1.ogg",
+   "files": [
+    "splash_1.ogg",
+    "splash_1.mp3"
+   ],
+   "sound": "splash/small",
+   "dur_s": 0.605,
+   "lufs_max": -18.4,
+   "loop": false,
+   "ok": true
+  },
+  {
+   "name": "splash_2",
+   "file": "splash_2.ogg",
+   "files": [
+    "splash_2.ogg",
+    "splash_2.mp3"
+   ],
+   "sound": "splash/small",
+   "dur_s": 0.552,
+   "lufs_max": -17.6,
+   "loop": false,
+   "ok": true
+  },
+  {
+   "name": "splash_3",
+   "file": "splash_3.ogg",
+   "files": [
+    "splash_3.ogg",
+    "splash_3.mp3"
+   ],
+   "sound": "splash/small",
+   "dur_s": 0.565,
+   "lufs_max": -17.6,
+   "loop": false,
+   "ok": true
+  },
+  {
+   "name": "splash_4",
+   "file": "splash_4.ogg",
+   "files": [
+    "splash_4.ogg",
+    "splash_4.mp3"
+   ],
+   "sound": "splash/small",
+   "dur_s": 0.518,
+   "lufs_max": -17.4,
+   "loop": false,
+   "ok": true
+  },
+  {
+   "name": "splash-big",
+   "file": "splash-big.ogg",
+   "files": [
+    "splash-big.ogg",
+    "splash-big.mp3"
+   ],
+   "sound": "splash/big",
+   "dur_s": 1.544,
+   "lufs_max": -20.4,
+   "loop": false,
+   "ok": true
+  },
+  {
+   "name": "explosion_1",
+   "file": "explosion_1.ogg",
+   "files": [
+    "explosion_1.ogg",
+    "explosion_1.mp3"
+   ],
+   "sound": "explosion/near",
+   "dur_s": 1.232,
+   "lufs_max": -19.6,
+   "loop": false,
+   "ok": true,
+   "member": {
+    "n": 1,
+    "of": 1,
+    "recording": "recording 1 of 1"
+   }
+  },
+  {
+   "name": "explosion_2",
+   "file": "explosion_2.ogg",
+   "files": [
+    "explosion_2.ogg",
+    "explosion_2.mp3"
+   ],
+   "sound": "explosion/near",
+   "dur_s": 1.259,
+   "lufs_max": -19.5,
+   "loop": false,
+   "ok": true,
+   "member": {
+    "n": 1,
+    "of": 1,
+    "recording": "recording 1 of 1"
+   }
+  },
+  {
+   "name": "horn",
+   "file": "horn.ogg",
+   "files": [
+    "horn.ogg",
+    "horn.mp3"
+   ],
+   "sound": "car_horn/honk",
+   "dur_s": 0.963,
+   "lufs_max": -14.0,
+   "loop": false,
+   "ok": true,
+   "member": {
+    "n": 3,
+    "of": 5,
+    "recording": "recording 3 of 5"
+   }
+  },
+  {
+   "name": "click",
+   "file": "click.ogg",
+   "files": [
+    "click.ogg",
+    "click.mp3"
+   ],
+   "sound": "click/cursor",
+   "dur_s": 0.131,
+   "lufs_max": -21.8,
+   "loop": false,
+   "ok": true,
+   "member": {
+    "n": 1,
+    "of": 1,
+    "recording": "recording 1 of 1"
+   }
+  },
+  {
+   "name": "open",
+   "file": "open.ogg",
+   "files": [
+    "open.ogg",
+    "open.mp3"
+   ],
+   "sound": "open/drawer",
+   "dur_s": 0.679,
+   "lufs_max": -15.0,
+   "loop": false,
+   "ok": true
+  },
+  {
+   "name": "close",
+   "file": "close.ogg",
+   "files": [
+    "close.ogg",
+    "close.mp3"
+   ],
+   "sound": "close/drawer",
+   "dur_s": 0.735,
+   "lufs_max": -18.4,
+   "loop": false,
+   "ok": true
+  },
+  {
+   "name": "page",
+   "file": "page.ogg",
+   "files": [
+    "page.ogg",
+    "page.mp3"
+   ],
+   "sound": "next/page",
+   "dur_s": 0.541,
+   "lufs_max": -16.4,
+   "loop": false,
+   "ok": true
+  },
+  {
+   "name": "achievement",
+   "file": "achievement.ogg",
+   "files": [
+    "achievement.ogg",
+    "achievement.mp3"
+   ],
+   "sound": "level_up/fanfare",
+   "dur_s": 2.568,
+   "lufs_max": -16.3,
+   "loop": false,
+   "ok": true,
+   "pitch": "G5"
+  },
+  {
+   "name": "beep",
+   "file": "beep.ogg",
+   "files": [
+    "beep.ogg",
+    "beep.mp3"
+   ],
+   "sound": "countdown/beep",
+   "dur_s": 0.359,
+   "lufs_max": -18.3,
+   "loop": false,
+   "ok": true,
+   "pitch": "A5"
+  },
+  {
+   "name": "go",
+   "file": "go.ogg",
+   "files": [
+    "go.ogg",
+    "go.mp3"
+   ],
+   "sound": "countdown/go",
+   "dur_s": 0.803,
+   "lufs_max": -14.0,
+   "loop": false,
+   "ok": true,
+   "pitch": "E6"
+  },
+  {
+   "name": "win",
+   "file": "win.ogg",
+   "files": [
+    "win.ogg",
+    "win.mp3"
+   ],
+   "sound": "win/fanfare",
+   "dur_s": 2.902,
+   "lufs_max": -16.0,
+   "loop": false,
+   "ok": true,
+   "pitch": "C5"
+  },
+  {
+   "name": "birds",
+   "file": "birds.ogg",
+   "files": [
+    "birds.ogg",
+    "birds.flac"
+   ],
+   "sound": "forest/morning",
+   "dur_s": 20.0,
+   "lufs_max": -30.0,
+   "loop": true,
+   "ok": true
+  },
+  {
+   "name": "wind",
+   "file": "wind.ogg",
+   "files": [
+    "wind.ogg",
+    "wind.flac"
+   ],
+   "sound": "wind/trees",
+   "dur_s": 20.0,
+   "lufs_max": -30.0,
+   "loop": true,
+   "ok": true
+  },
+  {
+   "name": "rain",
+   "file": "rain.ogg",
+   "files": [
+    "rain.ogg",
+    "rain.flac"
+   ],
+   "sound": "rain/leaves",
+   "dur_s": 12.0,
+   "lufs_max": -30.0,
+   "loop": true,
+   "ok": true
+  },
+  {
+   "name": "thunder_1",
+   "file": "thunder_1.ogg",
+   "files": [
+    "thunder_1.ogg",
+    "thunder_1.mp3"
+   ],
+   "sound": "thunder/crack",
+   "dur_s": 7.007,
+   "lufs_max": -14.4,
+   "loop": false,
+   "ok": true,
+   "member": {
+    "n": 1,
+    "of": 2,
+    "recording": "recording 1 of 2"
+   }
+  },
+  {
+   "name": "thunder_2",
+   "file": "thunder_2.ogg",
+   "files": [
+    "thunder_2.ogg",
+    "thunder_2.mp3"
+   ],
+   "sound": "thunder/crack",
+   "dur_s": 7.002,
+   "lufs_max": -14.0,
+   "loop": false,
+   "ok": true,
+   "member": {
+    "n": 2,
+    "of": 2,
+    "recording": "recording 2 of 2"
+   }
+  },
+  {
+   "name": "music",
+   "file": "music.ogg",
+   "files": [
+    "music.ogg",
+    "music.flac"
+   ],
+   "sound": "bed/playful",
+   "dur_s": 16.0,
+   "lufs_max": -24.0,
+   "loop": true,
+   "ok": true,
+   "pitch": "C3"
+  }
+ ]
+}

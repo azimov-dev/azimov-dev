@@ -1,139 +1,260 @@
 <!doctype html>
 <html lang="en">
-<head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1">
-    <meta name="description" content="Portfolio of Abdulg'affor Azimov, a software developer building thoughtful web products and practical digital tools.">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
     <title>Abdulg'affor Azimov — Software Developer</title>
-    <link rel="preconnect" href="https://fonts.googleapis.com">
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700&family=Source+Serif+4:opsz,wght@8..60,400;8..60,500&display=swap" rel="stylesheet">
-    <link rel="stylesheet" href="styles.css">
-</head>
-<body>
-    <a class="skip-link" href="#main" data-i18n="skip">Skip to content</a>
-    <header class="site-header" data-header>
-        <a class="wordmark" href="#home" aria-label="Azymv, home">azymv<span>.</span></a>
-        <button class="menu-toggle" type="button" data-menu-toggle aria-expanded="false" aria-controls="site-menu">
-            <span class="menu-label" data-i18n="menu">Menu</span>
-            <span class="menu-icon" aria-hidden="true"><i></i><i></i></span>
+    <meta name="description" content="Drive a little 911 through the portfolio of Abdulg'affor Azimov, a software developer in Tashkent." />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Big+Shoulders+Display:wght@700;800&family=Manrope:wght@400;600;800&display=swap"
+      rel="stylesheet"
+    />
+    <link rel="stylesheet" href="world/style.css" />
+    <script type="importmap">
+      {
+        "imports": {
+          "three": "https://cdn.jsdelivr.net/npm/three@0.186.0/build/three.module.js",
+          "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.186.0/examples/jsm/",
+          "cannon-es": "https://cdn.jsdelivr.net/npm/cannon-es@0.20.0/dist/cannon-es.js"
+        }
+      }
+    </script>
+  </head>
+  <body>
+    <canvas id="world" tabindex="0" aria-label="3D world: drive a car to explore the portfolio"></canvas>
+    <div class="vignette" aria-hidden="true"></div>
+
+    <header class="bar">
+      <span class="brand">azymv<span class="dot">.</span></span>
+      <div class="bar-actions">
+        <button id="sound-toggle" class="chip chip-icon" type="button" aria-pressed="true" aria-label="Sound on">
+          <svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path d="M4 9v6h4l5 4V5L8 9H4z" fill="currentColor"/><path class="wave" d="M16 8.5a5 5 0 0 1 0 7M18.5 6a8.5 8.5 0 0 1 0 12" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/><path class="mute" d="M16 9l5 6M21 9l-5 6" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
         </button>
-        <div class="site-menu" id="site-menu" data-menu>
-            <nav class="primary-nav" aria-label="Primary navigation">
-                <a href="#work" data-nav-link data-i18n="navWork">Work</a>
-                <a href="#profile" data-nav-link data-i18n="navProfile">Profile</a>
-                <a href="#education" data-nav-link data-i18n="navEducation">Education</a>
-                <a href="#contact" data-nav-link data-i18n="navContact">Contact</a>
-            </nav>
-            <div class="header-actions">
-                <div class="language" aria-label="Language">
-                    <button type="button" data-lang="en" aria-pressed="true">EN</button>
-                    <button type="button" data-lang="uz" aria-pressed="false">UZ</button>
-                </div>
-                <a class="header-email" href="mailto:azimovabdugaffor17@gmail.com" data-i18n="emailMe">Email me</a>
-            </div>
-        </div>
+        <a class="chip" href="mailto:azimovabdugaffor17@gmail.com">Say hello</a>
+        <button id="menu-open" class="chip chip-dark" type="button" aria-haspopup="dialog">
+          <span aria-hidden="true">☰</span> Menu <kbd class="chip-kbd">M</kbd>
+        </button>
+      </div>
     </header>
-    <main id="main">
-        <section class="hero" id="home" aria-labelledby="hero-title">
-            <div class="hero-copy" data-intro>
-                <p class="availability"><span aria-hidden="true"></span><span data-i18n="availability">Available for selected projects</span></p>
-                <h1 id="hero-title" data-i18n="heroTitle">I build digital products that feel clear, useful, and considered.</h1>
-                <p class="hero-intro" data-i18n="heroIntro">I’m Abdulg'affor Azimov, a software developer in Tashkent working across interfaces, backend systems, and applied AI.</p>
-                <div class="hero-actions">
-                    <a class="text-link text-link--accent" href="#work" data-i18n="seeWork">See selected work</a>
-                    <a class="text-link" href="mailto:azimovabdugaffor17@gmail.com" data-i18n="startConversation">Start a conversation</a>
-                </div>
-            </div>
-            <figure class="portrait" data-intro>
-                <img src="images/photo.jpg" alt="Portrait of Abdulg'affor Azimov" width="640" height="640">
-                <figcaption><span data-i18n="portraitRole">Software developer</span><span data-i18n="portraitPlace">Tashkent, Uzbekistan</span></figcaption>
-            </figure>
-        </section>
 
-        <section class="work section-shell" id="work" aria-labelledby="work-title">
-            <header class="section-heading">
-                <p data-i18n="workKicker">Selected work</p>
-                <h2 id="work-title" data-i18n="workTitle">Products shaped around real workflows.</h2>
-                <p data-i18n="workIntro">A small selection of public and private work across web applications, operational software, and automation.</p>
-            </header>
-            <article class="project project--lead">
-                <a class="project-media" href="https://second-smile.uz" target="_blank" rel="noopener noreferrer" aria-label="Open the Second Smile website">
-                    <img src="images/second-smile.png" alt="Second Smile clinic management dashboard" width="1920" height="937" loading="lazy">
-                </a>
-                <div class="project-copy">
-                    <div class="project-meta"><span data-i18n="secondSmileType">Clinic platform</span><span data-i18n="secondSmileYear">Current work</span></div>
-                    <h3>Second Smile</h3>
-                    <p data-i18n="secondSmileDesc">A clinic platform that brings patients, services, appointments, treatment records, and daily operations into one coherent system.</p>
-                    <dl class="project-details">
-                        <div><dt data-i18n="contribution">Contribution</dt><dd data-i18n="secondSmileContribution">Product interface and full-stack development</dd></div>
-                        <div><dt data-i18n="technology">Technology</dt><dd>React, Node.js, MongoDB, Tailwind CSS</dd></div>
-                    </dl>
-                    <div class="project-links">
-                        <a class="text-link text-link--accent" href="https://second-smile.uz" target="_blank" rel="noopener noreferrer" data-i18n="visitProduct">Visit product</a>
-                        <a class="text-link" href="https://github.com/azimov-dev/second-smile-project" target="_blank" rel="noopener noreferrer" data-i18n="viewSource">View source</a>
-                    </div>
-                </div>
-            </article>
-            <article class="project project--private">
-                <div class="phone-gallery" aria-label="Img2PDF Telegram bot screenshots">
-                    <figure><img src="images/imagetopdf1.png" alt="Img2PDF Telegram bot welcome screen" width="1167" height="2423" loading="lazy"></figure>
-                    <figure><img src="images/imagetopdf2.png" alt="Img2PDF Telegram bot conversion workflow" width="1168" height="2407" loading="lazy"></figure>
-                    <figure><img src="images/imagetopdf3.png" alt="Img2PDF Telegram bot settings screen" width="1167" height="2382" loading="lazy"></figure>
-                </div>
-                <div class="project-copy">
-                    <div class="project-meta"><span data-i18n="imgType">Telegram utility</span><span class="private-note" data-i18n="privateProduct">Private product</span></div>
-                    <h3>Img2PDF</h3>
-                    <p data-i18n="imgDesc">A focused Telegram workflow for arranging images, adjusting output settings, and generating clean PDF documents without leaving the chat.</p>
-                    <dl class="project-details">
-                        <div><dt data-i18n="contribution">Contribution</dt><dd data-i18n="imgContribution">Bot flow, document processing, and interface copy</dd></div>
-                        <div><dt data-i18n="technology">Technology</dt><dd>Python, Telegram Bot API, PDF tooling</dd></div>
-                    </dl>
-                    <p class="privacy-copy" data-i18n="privacyCopy">Access is private, so this project is presented through product screens only.</p>
-                </div>
-            </article>
-        </section>
+    <!-- shown at once, before any script: the island takes a few seconds to build -->
+    <div id="loader" class="loader" role="status" aria-live="polite">
+      <div class="loader-inner">
+        <span class="loader-brand">azymv<span class="dot">.</span></span>
+        <div class="loader-road" aria-hidden="true">
+          <span class="loader-car"></span>
+          <i class="loader-fill"></i>
+        </div>
+        <p class="loader-text" data-loader-text>Building the island…</p>
+      </div>
+    </div>
 
-        <section class="profile section-shell" id="profile" aria-labelledby="profile-title">
-            <header class="section-heading section-heading--compact"><p data-i18n="profileKicker">Profile</p><h2 id="profile-title" data-i18n="profileTitle">A practical developer with an eye for the whole product.</h2></header>
-            <div class="profile-layout">
-                <div class="profile-story">
-                    <p data-i18n="profileP1">I enjoy turning broad ideas into software people can understand and use. My work moves between interface decisions, application logic, APIs, and the details that make a product reliable.</p>
-                    <p data-i18n="profileP2">I’m especially interested in products where thoughtful design and solid engineering have to work together—not as separate phases, but as one process.</p>
-                </div>
-                <div class="capabilities" aria-label="Capabilities">
-                    <div class="capability"><h3 data-i18n="capInterfaces">Interfaces</h3><p>React, HTML, CSS, Tailwind CSS</p></div>
-                    <div class="capability"><h3 data-i18n="capApplications">Applications</h3><p>Node.js, REST APIs, MongoDB, databases</p></div>
-                    <div class="capability"><h3 data-i18n="capComputing">Applied computing</h3><p>Python, automation, artificial intelligence</p></div>
-                    <div class="capability"><h3 data-i18n="capPractice">Practice</h3><p>Git, responsive development, deployment, performance</p></div>
-                </div>
-            </div>
-        </section>
+    <section id="intro" class="intro" aria-labelledby="intro-title">
+      <div class="intro-card">
+        <p class="intro-kicker">Software developer · Tashkent</p>
+        <h1 id="intro-title">Abdulg'affor Azimov</h1>
+        <p class="intro-text">
+          This portfolio is a small world. Take the 911, browse my projects on the big screen,
+          knock things over, unlock achievements, and set a lap record on the circuit.
+        </p>
+        <div class="intro-keys" aria-hidden="true">
+          <span class="key-row"><kbd>↑</kbd><kbd>↓</kbd><kbd>←</kbd><kbd>→</kbd> drive</span>
+          <span class="key-row"><kbd>Space</kbd> brake</span>
+          <span class="key-row"><kbd>R</kbd> reset</span>
+          <span class="key-row"><kbd>Enter</kbd> open</span>
+          <span class="key-row"><kbd>H</kbd> horn</span>
+          <span class="key-row"><kbd>M</kbd> menu</span>
+          <span class="key-row">drag to look around</span>
+        </div>
+        <div class="intro-actions">
+          <button id="start" class="btn btn-primary" type="button">Start driving</button>
+        </div>
+      </div>
+    </section>
 
-        <section class="education section-shell" id="education" aria-labelledby="education-title">
-            <header class="section-heading section-heading--compact"><p data-i18n="educationKicker">Education</p><h2 id="education-title" data-i18n="educationTitle">Learning with a product mindset.</h2></header>
-            <div class="education-entry">
-                <div><p class="education-date" data-i18n="educationDate">Fourth-year student</p><h3 data-i18n="university">Tashkent University of Information Technology</h3></div>
-                <p data-i18n="educationFocus">Focused on software engineering, web development, and artificial intelligence, with independent product work alongside university studies.</p>
-            </div>
-        </section>
+    <!-- achievement toast -->
+    <div id="toast" class="toast" role="status" aria-live="polite">
+      <div class="toast-text">
+        <strong class="display" data-title></strong>
+        <span data-desc></span>
+      </div>
+      <span class="toast-count" data-count></span>
+    </div>
 
-        <section class="contact section-shell" id="contact" aria-labelledby="contact-title">
-            <div class="contact-main">
-                <p data-i18n="contactKicker">Contact</p>
-                <h2 id="contact-title" data-i18n="contactTitle">Have a useful product in mind?</h2>
-                <p data-i18n="contactIntro">Tell me what you’re building, where it is today, and what needs to improve.</p>
-                <a class="contact-email" href="mailto:azimovabdugaffor17@gmail.com">azimovabdugaffor17@gmail.com</a>
-            </div>
-            <nav class="social-links" aria-label="Social links">
-                <a href="https://github.com/azimov-dev" target="_blank" rel="noopener noreferrer"><span>GitHub</span><small>azimov-dev</small></a>
-                <a href="https://www.linkedin.com/in/azimov-dev/" target="_blank" rel="noopener noreferrer"><span>LinkedIn</span><small>azimov-dev</small></a>
-                <a href="https://t.me/azimov_7" target="_blank" rel="noopener noreferrer"><span>Telegram</span><small>@azimov_7</small></a>
-                <a href="https://instagram.com/_azymv" target="_blank" rel="noopener noreferrer"><span>Instagram</span><small>@_azymv</small></a>
-            </nav>
-        </section>
-    </main>
-    <footer class="site-footer"><p>© <span data-year></span> Abdulg'affor Azimov</p><a href="#home" data-i18n="backTop">Back to top</a></footer>
-    <script src="script.js"></script>
-</body>
+    <!-- bowling call-out: STRIKE!, 7 PINS, GUTTER! -->
+    <div id="bowl-score" class="bowl-score" aria-live="polite">
+      <span class="bowl-big" data-big></span>
+      <span class="bowl-small" data-small></span>
+    </div>
+
+    <!-- floating interaction markers, positioned over their spots in the world -->
+    <div id="markers" class="markers"></div>
+
+    <button id="prompt" class="prompt" type="button">
+      <span class="prompt-key">Enter</span> <span data-verb>Open</span> <strong data-label></strong>
+    </button>
+
+    <!-- projects booth controls -->
+    <div id="booth-hud" class="booth-hud" aria-hidden="true">
+      <button type="button" class="booth-btn" data-booth="prev" aria-label="Previous project">←</button>
+      <div class="booth-info">
+        <span class="booth-count" data-booth-count></span>
+        <span class="booth-hint"><kbd>←</kbd><kbd>→</kbd> browse · <kbd>Enter</kbd> details · <kbd>↓</kbd> back to driving</span>
+      </div>
+      <button type="button" class="booth-btn booth-btn-main" data-booth="open">Details</button>
+      <button type="button" class="booth-btn" data-booth="next" aria-label="Next project">→</button>
+      <button type="button" class="booth-btn booth-exit" data-booth="exit">Drive</button>
+    </div>
+
+    <div id="race" class="race" role="status" aria-live="polite">
+      <span class="race-lights" aria-hidden="true"><i></i><i></i><i></i></span>
+      <span class="race-time" data-time>00:00:000</span>
+      <span class="race-best">Best <b data-best>–</b></span>
+      <span class="race-note" data-note></span>
+      <span class="race-hint"><kbd>Esc</kbd> quit</span>
+    </div>
+
+    <div class="touch" aria-hidden="true">
+      <div class="touch-steer">
+        <button type="button" data-key="left">◀</button>
+        <button type="button" data-key="right">▶</button>
+      </div>
+      <div class="touch-pedals">
+        <button type="button" data-key="down">▼</button>
+        <button type="button" data-key="up">▲</button>
+      </div>
+    </div>
+
+    <dialog id="panel" class="panel" aria-labelledby="panel-title">
+      <article class="panel-inner">
+        <button class="panel-close" type="button" data-close aria-label="Close">×</button>
+        <p class="panel-kicker" data-kicker></p>
+        <h2 id="panel-title" class="display" data-title></h2>
+        <div class="panel-body" data-body></div>
+        <dl class="panel-facts" data-facts></dl>
+        <div class="panel-images" data-images></div>
+        <div class="panel-links" data-links></div>
+        <p class="panel-hint">Press <kbd>Esc</kbd> to get back in the car.</p>
+      </article>
+    </dialog>
+
+    <dialog id="menu" class="menu" aria-label="Menu">
+      <div class="menu-tabs" role="tablist">
+        <button type="button" role="tab" data-tab="achievements">Achievements</button>
+        <button type="button" role="tab" data-tab="circuit">Circuit</button>
+        <button type="button" role="tab" data-tab="world">World</button>
+        <button type="button" role="tab" data-tab="controls">Controls</button>
+        <button type="button" role="tab" data-tab="behind">Behind the scene</button>
+        <button class="menu-close" type="button" data-close aria-label="Close">×</button>
+      </div>
+      <section class="menu-view" data-view="achievements">
+        <h2 class="display">Achievements</h2>
+        <p class="menu-sub" data-ach-count></p>
+        <h3 class="display menu-h3">Paint</h3>
+        <p class="menu-note">Earn achievements to unlock colours for the car.</p>
+        <div class="paints" data-paints></div>
+        <ul class="ach-list" data-ach-list></ul>
+      </section>
+      <section class="menu-view" data-view="circuit" hidden>
+        <h2 class="display">Circuit</h2>
+        <p class="menu-sub">Your ten fastest laps on this device.</p>
+        <div data-laps></div>
+      </section>
+      <section class="menu-view" data-view="world" hidden>
+        <h2 class="display">World</h2>
+        <p class="menu-sub">Auto lets the day turn and the weather change by itself.</p>
+        <h3 class="display menu-h3">Time</h3>
+        <div class="choice" data-choice="time">
+          <button type="button" data-value="auto" aria-pressed="true">Auto</button>
+          <button type="button" data-value="day" aria-pressed="false">Day</button>
+          <button type="button" data-value="sunset" aria-pressed="false">Sunset</button>
+          <button type="button" data-value="night" aria-pressed="false">Night</button>
+        </div>
+        <h3 class="display menu-h3">Weather</h3>
+        <div class="choice" data-choice="weather">
+          <button type="button" data-value="auto" aria-pressed="true">Auto</button>
+          <button type="button" data-value="clear" aria-pressed="false">Clear</button>
+          <button type="button" data-value="rain" aria-pressed="false">Rain</button>
+          <button type="button" data-value="storm" aria-pressed="false">Storm</button>
+        </div>
+        <h3 class="display menu-h3">Sound</h3>
+        <div class="choice" data-audio="sound">
+          <button type="button" data-value="on" aria-pressed="true">On</button>
+          <button type="button" data-value="off" aria-pressed="false">Off</button>
+        </div>
+        <h3 class="display menu-h3">Music</h3>
+        <div class="choice" data-audio="music">
+          <button type="button" data-value="on" aria-pressed="true">On</button>
+          <button type="button" data-value="off" aria-pressed="false">Off</button>
+        </div>
+        <p class="menu-sub">Press <kbd>H</kbd> for the horn.</p>
+      </section>
+      <section class="menu-view behind" data-view="behind" hidden>
+        <h2 class="display">Behind the scene</h2>
+        <p class="menu-sub">Thanks for driving around! If you're curious how this was built, here it is.</p>
+        <h3 class="display menu-h3">Three.js</h3>
+        <p><a href="https://threejs.org" target="_blank" rel="noopener">Three.js</a> renders the whole world in WebGL: the island, the sea and lake shaders, the grass that bends and remembers your tyre tracks, the weather and the day and night cycle.</p>
+        <h3 class="display menu-h3">Physics</h3>
+        <p><a href="https://github.com/pmndrs/cannon-es" target="_blank" rel="noopener">cannon-es</a> drives the car (a raycast vehicle) and everything you can knock over, from the letters to the bowling pins and the TNT.</p>
+        <h3 class="display menu-h3">Models</h3>
+        <ul class="behind-list">
+          <li>Car: <a href="https://sketchfab.com/3d-models/porsche-911-930-turbo-1975-de1ffd344c41481892511f7fd332c136" target="_blank" rel="noopener">Porsche 911 (930) Turbo 1975</a> by <a href="https://sketchfab.com/Lexyc16" target="_blank" rel="noopener">Lexyc16</a>, CC BY 4.0</li>
+          <li>Trees, rocks and plants: <a href="https://quaternius.com/packs/stylizednaturemegakit.html" target="_blank" rel="noopener">Stylized Nature MegaKit</a> by Quaternius, CC0</li>
+          <li>Logos: <a href="https://simpleicons.org" target="_blank" rel="noopener">Simple Icons</a> (CC0 artwork; the marks belong to their companies)</li>
+          <li>Props (tube men, campsite, picnic tables, mushrooms, blossom trees, beach umbrellas) and everything else: built in code</li>
+          <li>Sound: made with earshot from public-domain recordings (engine, tyres, water, thunder, birds) and code-made figures</li>
+        </ul>
+        <h3 class="display menu-h3">Source code</h3>
+        <p>No framework and no build step: plain JavaScript modules. The code is on <a href="https://github.com/azimov-dev/azimov-dev" target="_blank" rel="noopener">GitHub</a>.</p>
+        <h3 class="display menu-h3">Inspiration</h3>
+        <p>The idea of a portfolio you drive through comes from <a href="https://bruno-simon.com" target="_blank" rel="noopener">Bruno Simon</a>.</p>
+        <h3 class="display menu-h3">Fonts</h3>
+        <p><a href="https://fonts.google.com/specimen/Big+Shoulders+Display" target="_blank" rel="noopener">Big Shoulders Display</a> &amp; <a href="https://fonts.google.com/specimen/Manrope" target="_blank" rel="noopener">Manrope</a></p>
+        <p class="behind-sign">— Abdulg'affor</p>
+      </section>
+      <section class="menu-view" data-view="controls" hidden>
+        <h2 class="display">Controls</h2>
+        <dl class="controls-list">
+          <dt><kbd>↑</kbd> <kbd>W</kbd></dt><dd>Accelerate</dd>
+          <dt><kbd>↓</kbd> <kbd>S</kbd></dt><dd>Brake, then reverse</dd>
+          <dt><kbd>←</kbd> <kbd>→</kbd> <kbd>A</kbd> <kbd>D</kbd></dt><dd>Steer</dd>
+          <dt><kbd>Space</kbd></dt><dd>Handbrake</dd>
+          <dt><kbd>R</kbd></dt><dd>Put the car back on its wheels</dd>
+          <dt><kbd>Enter</kbd></dt><dd>Open the pad you are standing on</dd>
+          <dt><kbd>H</kbd></dt><dd>Horn</dd>
+          <dt><kbd>M</kbd></dt><dd>This menu</dd>
+          <dt>Drag / wheel</dt><dd>Look around, zoom</dd>
+        </dl>
+        <p class="menu-credit" data-credit hidden>
+          Car model: <a href="https://sketchfab.com/3d-models/porsche-911-930-turbo-1975-de1ffd344c41481892511f7fd332c136" target="_blank" rel="noopener">Porsche 911 (930) Turbo 1975</a>
+          by <a href="https://sketchfab.com/Lexyc16" target="_blank" rel="noopener">Lexyc16</a>, licensed
+          <a href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noopener">CC BY 4.0</a>, scaled for this scene.
+        </p>
+        <p class="menu-credit">
+          Trees, rocks and plants: <a href="https://quaternius.com/packs/stylizednaturemegakit.html" target="_blank" rel="noopener">Stylized Nature MegaKit</a>
+          by Quaternius (CC0).
+        </p>
+      </section>
+    </dialog>
+
+    <dialog id="map" class="map-dialog" aria-label="Island map">
+      <button class="menu-close" type="button" data-close aria-label="Close">×</button>
+      <canvas width="900" height="900" role="img" aria-label="Map of the island with every area and your car"></canvas>
+      <p class="map-note">The red arrow is you. <kbd>Esc</kbd> to close.</p>
+    </dialog>
+
+    <dialog id="lap-name" class="lap-name" aria-labelledby="lap-name-title">
+      <form method="dialog">
+        <h2 id="lap-name-title" class="display">New record!</h2>
+        <p>Three letters for the leaderboard.</p>
+        <input name="initials" maxlength="3" autocomplete="off" spellcheck="false" aria-label="Your initials" />
+        <button class="btn btn-primary" type="submit">Save lap</button>
+      </form>
+    </dialog>
+
+    <noscript><p class="noscript">The 3D world needs JavaScript. Reach me at <a href="mailto:azimovabdugaffor17@gmail.com">azimovabdugaffor17@gmail.com</a> or on <a href="https://github.com/azimov-dev">GitHub</a>.</p></noscript>
+    <script type="module" src="world/main.js"></script>
+  </body>
 </html>
