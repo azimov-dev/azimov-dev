@@ -1,0 +1,6 @@
+{
+  "framework": null,
+  "installCommand": "cd folio && npm ci",
+  "buildCommand": "cd folio && npm run build",
+  "outputDirectory": "folio/dist"
+}

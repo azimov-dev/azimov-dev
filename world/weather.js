@@ -3,10 +3,15 @@ import * as THREE from "three";
 // Time of day (day → sunset → night → dawn) and weather (clear, rain, storm with lightning).
 // Each look is a palette; the scene lerps between them every frame.
 
+// Each look is a palette. light/lightI/shadow/fogA/fogB/fogNear/fogFar are bruno-simon.com's
+// day-cycle presets (DayCycles.js): lit surfaces take base x light, surfaces in shadow take
+// base x shadow (a saturated violet by day), and the fog blends from fogA at the centre of
+// the screen to fogB at its edges, between fogNear and fogFar of the visible ground depth.
 const PALETTES = {
-  day: { top: "#79c3c4", mid: "#cfe0c4", low: "#f3dcb0", hemiSky: 0xfff1dc, hemiGround: 0xb88c5a, hemi: 1.6, sun: 0xffe9c8, sunI: 2.6, sunH: 26 },
-  sunset: { top: "#3d3f80", mid: "#e8746a", low: "#ffb36b", hemiSky: 0xffc49a, hemiGround: 0x8a4a3a, hemi: 1.15, sun: 0xff9050, sunI: 2.1, sunH: 9 },
-  night: { top: "#0d1033", mid: "#2b2a6b", low: "#4b3f86", hemiSky: 0x8a8cff, hemiGround: 0x4a3a78, hemi: 1.05, sun: 0xaab8ff, sunI: 0.9, sunH: 30 },
+  day: { light: "#ffd2c2", lightI: 1.2, shadow: "#6d3fff", fogA: "#00ffff", fogB: "#9b89ff", fogNear: 0.315, fogFar: 1.25, hemiSky: 0xfff1dc, hemiGround: 0xb88c5a, hemi: 1.6, sun: 0xffe9c8, sunI: 2.6, sunH: 26 },
+  sunset: { light: "#ff8181", lightI: 1.2, shadow: "#4e009c", fogA: "#3e53ff", fogB: "#ff4ce4", fogNear: 0, fogFar: 1.25, hemiSky: 0xffc49a, hemiGround: 0x8a4a3a, hemi: 1.15, sun: 0xff9050, sunI: 2.1, sunH: 9 },
+  night: { light: "#3240ff", lightI: 3.8, shadow: "#2f00db", fogA: "#10266f", fogB: "#490a42", fogNear: -0.85, fogFar: 1, hemiSky: 0x8a8cff, hemiGround: 0x4a3a78, hemi: 1.05, sun: 0xaab8ff, sunI: 0.9, sunH: 30 },
+  dawn: { light: "#ffa882", lightI: 1.2, shadow: "#db004f", fogA: "#f885ff", fogB: "#ff7d24", fogNear: 0.3, fogFar: 1.25, hemiSky: 0xffc49a, hemiGround: 0x8a4a3a, hemi: 1.15, sun: 0xffa070, sunI: 2.1, sunH: 9 },
 };
 // auto cycle: [phase 0..1, palette]
 const CYCLE = [
@@ -14,21 +19,21 @@ const CYCLE = [
   [0.38, "day"],
   [0.48, "sunset"],
   [0.56, "night"],
-  [0.88, "night"],
-  [0.95, "sunset"],
+  [0.86, "night"],
+  [0.94, "dawn"],
   [1, "day"],
 ];
-const CYCLE_SECONDS = 170;
+const CYCLE_SECONDS = 240; // Bruno's day lasts four minutes
 
 const c3 = (v) => new THREE.Color(v);
 const mixColor = (a, b, t) => c3(a).lerp(c3(b), t);
 
-export function createWeather({ scene, hemi, sun, sunOffset, effects, onStrike }) {
+export function createWeather({ scene, hemi, sun, sunOffset, effects, onStrike, style }) {
   const state = { timeMode: "auto", weatherMode: "auto", phase: 0.05, weather: "clear", rain: 0, storm: 0, night: 0, nextWeather: 35 };
 
   // sky gradient canvas, repainted when the colours change
   const skyCanvas = document.createElement("canvas");
-  skyCanvas.width = 4;
+  skyCanvas.width = 256;
   skyCanvas.height = 256;
   const skyCtx = skyCanvas.getContext("2d");
   const skyTex = new THREE.CanvasTexture(skyCanvas);
@@ -125,27 +130,31 @@ export function createWeather({ scene, hemi, sun, sunOffset, effects, onStrike }
     state.storm = THREE.MathUtils.damp(state.storm, state.weather === "storm" ? 1 : 0, 0.8, dt);
     const grey = state.rain * 0.45 + state.storm * 0.25;
 
-    const top = mixColor(A.top, B.top, s).lerp(c3("#4a5060"), grey * 0.7);
-    const mid = mixColor(A.mid, B.mid, s).lerp(c3("#6a6f7c"), grey * 0.7);
-    const low = mixColor(A.low, B.low, s).lerp(c3("#8a8a8e"), grey * 0.6);
+    // fog and sky: fogA in the middle of the screen, fogB toward its edges (rain greys both)
+    const fogA = mixColor(A.fogA, B.fogA, s).lerp(c3("#8a93a8"), grey * 0.7);
+    const fogB = mixColor(A.fogB, B.fogB, s).lerp(c3("#6a6f7c"), grey * 0.7);
     if (flash > 0) {
-      top.lerp(c3("#e8dcff"), flash * 0.6);
-      mid.lerp(c3("#f0e8ff"), flash * 0.6);
+      fogA.lerp(c3("#f0e8ff"), flash * 0.6);
+      fogB.lerp(c3("#e8dcff"), flash * 0.6);
     }
-    const key = top.getHexString() + mid.getHexString() + low.getHexString();
+    const key = fogA.getHexString() + fogB.getHexString();
     if (key !== look.key) {
-      const g = skyCtx.createLinearGradient(0, 0, 0, 256);
-      g.addColorStop(0, `#${top.getHexString()}`);
-      g.addColorStop(0.55, `#${mid.getHexString()}`);
-      g.addColorStop(1, `#${low.getHexString()}`);
+      const g = skyCtx.createRadialGradient(128, 128, 0, 128, 128, 181);
+      g.addColorStop(0, `#${fogA.getHexString()}`);
+      g.addColorStop(1, `#${fogB.getHexString()}`);
       skyCtx.fillStyle = g;
-      skyCtx.fillRect(0, 0, 4, 256);
+      skyCtx.fillRect(0, 0, 256, 256);
       skyTex.needsUpdate = true;
       look.key = key;
     }
-    scene.fog.color.copy(low);
-    scene.fog.near = THREE.MathUtils.lerp(60, 30, state.rain);
-    scene.fog.far = THREE.MathUtils.lerp(135, 90, state.rain);
+    scene.fog.color.copy(fogA);
+    state.fogNear = THREE.MathUtils.lerp(A.fogNear, B.fogNear, s) - state.rain * 0.3;
+    state.fogFar = THREE.MathUtils.lerp(A.fogFar, B.fogFar, s) - state.rain * 0.2;
+    if (style) {
+      style.uFogB.value.copy(fogB);
+      style.uLight.value.copy(mixColor(A.light, B.light, s)).multiplyScalar(THREE.MathUtils.lerp(A.lightI, B.lightI, s) * (1 - grey * 0.45) + flash * 1.5);
+      style.uShade.value.copy(mixColor(A.shadow, B.shadow, s)).lerp(c3("#5a5a78"), grey * 0.5);
+    }
 
     hemi.color.copy(mixColor(A.hemiSky, B.hemiSky, s));
     hemi.groundColor.copy(mixColor(A.hemiGround, B.hemiGround, s));
@@ -154,8 +163,8 @@ export function createWeather({ scene, hemi, sun, sunOffset, effects, onStrike }
     sun.intensity = THREE.MathUtils.lerp(A.sunI, B.sunI, s) * (1 - grey * 0.75);
     sunOffset.y = THREE.MathUtils.lerp(A.sunH, B.sunH, s);
 
-    const nightA = A === PALETTES.night ? 1 : A === PALETTES.sunset ? 0.35 : 0;
-    const nightB = B === PALETTES.night ? 1 : B === PALETTES.sunset ? 0.35 : 0;
+    const nightA = A === PALETTES.night ? 1 : A === PALETTES.sunset || A === PALETTES.dawn ? 0.35 : 0;
+    const nightB = B === PALETTES.night ? 1 : B === PALETTES.sunset || B === PALETTES.dawn ? 0.35 : 0;
     state.night = THREE.MathUtils.lerp(nightA, nightB, s);
     stars.material.opacity = Math.max(0, state.night - 0.35) * (1 - state.rain) * 1.4;
     stars.position.set(center.x, 0, center.z);

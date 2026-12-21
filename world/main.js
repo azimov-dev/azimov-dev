@@ -55,20 +55,72 @@ loading(0.6, "Laying the track…");
 
 // ---------- renderer, scene, camera
 const canvas = document.querySelector("#world");
-const renderer = new THREE.WebGLRenderer({ canvas, antialias: true, powerPreference: "high-performance" });
-renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+// MSAA costs about a third of the frame on integrated and mobile GPUs (measured on Intel
+// Iris Xe in Firefox: 37 fps with it, 56 without), so those go without; ?aa=0 / ?aa=1 override
+const weakGpu = (() => {
+  try {
+    const gl = document.createElement("canvas").getContext("webgl2");
+    const info = gl.getExtension("WEBGL_debug_renderer_info");
+    const name = gl.getParameter(info ? info.UNMASKED_RENDERER_WEBGL : gl.RENDERER);
+    gl.getExtension("WEBGL_lose_context")?.loseContext();
+    return /intel|mesa|llvmpipe|swiftshader|mali|adreno|powervr|apple gpu|hd graphics/i.test(name);
+  } catch {
+    return true;
+  }
+})();
+const aaParam = location.search.match(/[?&]aa=([01])/)?.[1];
+const renderer = new THREE.WebGLRenderer({ canvas, antialias: aaParam ? aaParam === "1" : !weakGpu, powerPreference: "high-performance" });
+renderer.setPixelRatio(Math.min(window.devicePixelRatio, 1.5));
 renderer.setSize(window.innerWidth, window.innerHeight, false);
 renderer.toneMapping = THREE.NeutralToneMapping;
 renderer.shadowMap.enabled = true;
 renderer.shadowMap.type = THREE.PCFShadowMap;
+// shadows are redrawn every second frame (they move slowly); see frame()
+renderer.shadowMap.autoUpdate = false;
+renderer.shadowMap.needsUpdate = true;
+// resolution that follows the frame rate: weak GPUs (a laptop's integrated graphics at
+// 1080p) drop toward 0.6 of the screen's pixels, strong ones keep full sharpness
+// adaptive resolution: once a second, compare the median frame time with the display's
+// refresh interval. Missing frames lowers the pixel ratio; keeping pace raises it again,
+// but not back to a level that just failed for 8 s, so it doesn't see-saw. The refresh
+// interval comes from steady seconds only (a burst of uneven frames while something
+// loads says nothing about the screen), snapped to the usual refresh rates.
+const REFRESH = [240, 165, 144, 120, 100, 90, 75, 60, 50, 30].map((hz) => 1 / hz);
+const RES = { max: Math.min(window.devicePixelRatio, 1.5), min: 0.6, now: Math.min(window.devicePixelRatio, 1.5), times: [], vsync: Infinity, ceiling: Infinity, ceilingUntil: 0, clock: 0 };
+function adaptResolution(rawDt) {
+  if (document.hidden || rawDt > 0.25) return; // a stalled frame says nothing about load
+  RES.clock += rawDt;
+  RES.times.push(rawDt);
+  if (RES.times.length < 30 || RES.times.reduce((t, d) => t + d, 0) < 1) return;
+  const d = RES.times.sort((x, y) => x - y);
+  const median = d[d.length >> 1];
+  const p25 = d[Math.floor(d.length * 0.25)];
+  const p75 = d[Math.floor(d.length * 0.75)];
+  RES.times = [];
+  if (p75 - p25 < 0.0025) RES.vsync = Math.min(RES.vsync, REFRESH.reduce((best, r) => (Math.abs(r - p25) < Math.abs(best - p25) ? r : best)));
+  if (RES.clock < 3 || RES.vsync === Infinity) return; // shaders compile in the first seconds
+  if (RES.clock > RES.ceilingUntil) RES.ceiling = Infinity;
+  let next = RES.now;
+  if (median > RES.vsync * 1.3) {
+    next = Math.max(RES.min, RES.now - (median > RES.vsync * 1.8 ? 0.15 : 0.08));
+    RES.ceiling = RES.now;
+    RES.ceilingUntil = RES.clock + 8;
+  } else if (median < RES.vsync * 1.12) next = Math.min(RES.max, RES.now + 0.05, RES.ceiling - 0.01);
+  if (Math.abs(next - RES.now) > 0.001 && next >= RES.min) {
+    RES.now = next;
+    renderer.setPixelRatio(next);
+    renderer.setSize(window.innerWidth, window.innerHeight, false);
+  }
+}
 
 const scene = new THREE.Scene();
 scene.fog = new THREE.Fog(C.horizon, 60, 135);
 
-const camera = new THREE.PerspectiveCamera(38, window.innerWidth / window.innerHeight, 0.5, 300);
-// camera like bruno-simon.com: a fixed diagonal, high-angle view that follows the car's
-// position but not its heading; dragging turns it, the wheel zooms within a short range
-const CAM_DEFAULT = { yaw: 0.55, pitch: 0.78, dist: 17 };
+// camera from bruno-simon.com's View.js: a narrow 25° lens (almost isometric), 45° around,
+// 34° above the ground (spherical phi 0.31π), 21 m away within a 15–30 m zoom, pulling
+// back as the car speeds up. It follows the car's position, not its heading.
+const camera = new THREE.PerspectiveCamera(25, window.innerWidth / window.innerHeight, 0.5, 300);
+const CAM_DEFAULT = { yaw: Math.PI / 4, pitch: Math.PI * (0.5 - 0.31), dist: 21 };
 const orbit = { ...CAM_DEFAULT, follow: 0, idle: 99 };
 
 const hemi = new THREE.HemisphereLight(0xfff1dc, 0xb88c5a, 1.6);
@@ -76,8 +128,9 @@ scene.add(hemi);
 const sun = new THREE.DirectionalLight(0xffe9c8, 2.6);
 const SUN_OFFSET = new THREE.Vector3(-14, 26, 12);
 sun.castShadow = true;
-sun.shadow.mapSize.set(2048, 2048);
-Object.assign(sun.shadow.camera, { left: -32, right: 32, top: 32, bottom: -32, near: 1, far: 90 });
+// the narrow camera sees about 25 x 20 m, so the shadow map only has to cover that
+sun.shadow.mapSize.set(1024, 1024);
+Object.assign(sun.shadow.camera, { left: -24, right: 24, top: 24, bottom: -24, near: 1, far: 90 });
 sun.shadow.bias = -0.0004;
 sun.shadow.normalBias = 0.03;
 scene.add(sun, sun.target);
@@ -149,6 +202,64 @@ let groundMesh;
 const synced = [];
 const sync = (mesh, body) => synced.push({ mesh, body });
 const lambert = (color, extra = {}) => new THREE.MeshLambertMaterial({ color, ...extra });
+
+// Bruno's shading (MeshDefaultMaterial in bruno-simon.com): no ambient light; a surface is
+// base x light colour where the sun reaches it and base x shadow colour where it faces away
+// or lies in shadow, blended softly between. Fog blends from the fog colour in the middle
+// of the screen to a second colour at its edges. Applied to every material once the world
+// is built; the weather sets the colours.
+const STYLE = {
+  uLight: { value: new THREE.Color(1, 1, 1) },
+  uShade: { value: new THREE.Color(0.4, 0.3, 1) },
+  uSun: { value: new THREE.Color(1, 1, 1) },
+  uFogB: { value: new THREE.Color(0.6, 0.55, 1) },
+  uRes: { value: new THREE.Vector2(1, 1) },
+};
+const STYLE_PARS = `uniform vec3 uLight;
+uniform vec3 uShade;
+uniform vec3 uSun;
+uniform vec3 uFogB;
+uniform vec2 uRes;
+`;
+function stylize(material) {
+  if (!material || material.userData.styled) return;
+  material.userData.styled = true;
+  const lit = material.isMeshLambertMaterial || material.isMeshStandardMaterial || material.isMeshPhongMaterial || material.isMeshToonMaterial;
+  const prev = material.onBeforeCompile;
+  const prevKey = material.customProgramCacheKey();
+  material.onBeforeCompile = (shader, r) => {
+    prev?.call(material, shader, r);
+    Object.assign(shader.uniforms, STYLE);
+    let f = STYLE_PARS + shader.fragmentShader;
+    if (lit && f.includes("#include <opaque_fragment>")) {
+      f = f.replace(
+        "#include <opaque_fragment>",
+        `{
+  // how much of the sun reaches this point: N.L times its shadow, from the direct light
+  float sunLum = max(dot(material.diffuseColor * uSun, vec3(0.3333)), 1e-4);
+  float sunLit = clamp(dot(reflectedLight.directDiffuse, vec3(0.3333)) / sunLum, 0.0, 1.0);
+  float shade = 1.0 - smoothstep(-0.25, 1.0, sunLit);
+  vec3 styled = mix(material.diffuseColor * uLight, material.diffuseColor * uShade, shade);
+  // lamps, headlights and explosions still add their light on top
+  styled += max(reflectedLight.directDiffuse - material.diffuseColor * uSun, vec3(0.0)) * 0.6;
+  outgoingLight = styled + totalEmissiveRadiance;
+}
+#include <opaque_fragment>`,
+      );
+    }
+    f = f.replace(
+      "#include <fog_fragment>",
+      `#ifdef USE_FOG
+  float styleFog = smoothstep(fogNear, fogFar, vFogDepth);
+  float styleRadial = smoothstep(0.0, 0.85, length(gl_FragCoord.xy / uRes - 0.5));
+  gl_FragColor.rgb = mix(gl_FragColor.rgb, mix(fogColor, uFogB, styleRadial), styleFog);
+#endif`,
+    );
+    shader.fragmentShader = f;
+  };
+  material.customProgramCacheKey = () => prevKey + "|style";
+  material.needsUpdate = true;
+}
 
 // three-step ramp for cartoon (toon) shading
 const toonRamp = (() => {
@@ -2390,6 +2501,7 @@ function updateCrates(dt) {
 
 // ---------- weather and time of day
 const weather = createWeather({
+  style: STYLE,
   scene,
   hemi,
   sun,
@@ -2787,9 +2899,11 @@ const grassMask = (() => {
 // a dense carpet of short grass blades, like bruno-simon.com. Only a square around the
 // camera is drawn; each blade is fixed in the world and wraps around as the square moves.
 // Wheels press the blades flat (the trample texture), which leaves thin tyre tracks.
+const _sunDir = new THREE.Vector3();
 const grass = (() => {
-  const N = 120000;
-  const SIZE = 56;
+  // a square around the view: the narrow camera sees about 25 x 20 m (more when zoomed out)
+  const N = 72000;
+  const SIZE = 44;
   let seed = 11;
   const rnd = () => ((seed = (seed * 16807) % 2147483647) / 2147483647);
   const pos = new Float32Array(N * 9);
@@ -2810,23 +2924,31 @@ const grass = (() => {
     uHalf: { value: TRAMPLE.half },
     uMask: { value: grassMask.tex },
     uTrample: { value: trampleTex },
+    uSunShadow: { value: null },
+    uSunShadowMatrix: { value: sun.shadow.matrix },
+    uSunBias: { value: sun.shadow.bias },
   };
-  const mat = new THREE.MeshLambertMaterial({ side: THREE.DoubleSide });
+  // shaded per vertex, on an unlit material: a blade is a few pixels wide, and per-pixel
+  // lighting on 72k overlapping blades was the heaviest cost in the frame on integrated
+  // GPUs. The vertex does Bruno's light/shadow-colour mix itself (the style patch then
+  // only adds the fog), with the sun's shadow looked up once per blade at its root.
+  uniforms.uSunNdl = { value: 1 };
+  const mat = new THREE.MeshBasicMaterial({ side: THREE.DoubleSide });
   mat.onBeforeCompile = (shader) => {
-    Object.assign(shader.uniforms, uniforms);
+    Object.assign(shader.uniforms, uniforms, STYLE);
     shader.vertexShader =
-      `uniform float uTime, uSize, uHalf;
+      `uniform float uTime, uSize, uHalf, uSunBias, uSunNdl;
 uniform vec2 uCenter;
 uniform sampler2D uMask, uTrample;
+uniform sampler2DShadow uSunShadow;
+uniform mat4 uSunShadowMatrix;
+uniform vec3 uLight, uShade;
 attribute vec4 aBlade;
-varying float vTip;
-varying float vTone;
+varying vec3 vGrass;
 ` +
-      shader.vertexShader
-        .replace("#include <beginnormal_vertex>", "vec3 objectNormal = vec3(0.0, 1.0, 0.0);")
-        .replace(
-          "#include <begin_vertex>",
-          `vec2 lo = uCenter - uSize * 0.5;
+      shader.vertexShader.replace(
+        "#include <begin_vertex>",
+        `vec2 lo = uCenter - uSize * 0.5;
   vec2 w = lo + mod(aBlade.xy - lo, uSize);
   vec2 uv = (w + uHalf) / (2.0 * uHalf);
   float grows = smoothstep(0.35, 0.7, texture2D(uMask, uv).r);
@@ -2839,22 +2961,23 @@ varying float vTone;
   float t = position.y;
   float sway = sin(uTime * 1.8 + w.x * 0.35 + w.y * 0.25) * 0.07 + sin(uTime * 3.1 + w.x * 1.3) * 0.02;
   vec3 transformed = vec3(w.x + dir.x * position.x * 0.11 + (sway + 0.05 * (aBlade.z - 0.5)) * t, t * h, w.y + dir.y * position.x * 0.11 + sway * 0.6 * t);
-  vTip = t;
-  vTone = sin(w.x * 0.11 + 1.3) * cos(w.y * 0.09) * 0.5 + 0.5 + (aBlade.z - 0.5) * 0.35;`,
-        );
-    shader.fragmentShader =
-      "varying float vTip;\nvarying float vTone;\n" +
-      shader.fragmentShader.replace(
-        "vec4 diffuseColor = vec4( diffuse, opacity );",
-        `vec3 root = vec3(0.16, 0.24, 0.05);
-  vec3 tipA = vec3(0.62, 0.68, 0.16);
-  vec3 tipB = vec3(0.82, 0.74, 0.22);
-  vec4 diffuseColor = vec4(mix(root, mix(tipA, tipB, clamp(vTone, 0.0, 1.0)), smoothstep(0.0, 1.0, vTip)), opacity);`,
+  vec4 sc = uSunShadowMatrix * vec4(w.x, 0.05, w.y, 1.0);
+  float lit = (sc.x < 0.0 || sc.x > 1.0 || sc.y < 0.0 || sc.y > 1.0 || sc.z > 1.0) ? 1.0 : texture(uSunShadow, vec3(sc.xy, sc.z + uSunBias));
+  // greens chosen for Bruno's warm light colour (it pulls everything toward pink)
+  float tone = clamp(sin(w.x * 0.11 + 1.3) * cos(w.y * 0.09) * 0.5 + 0.5 + (aBlade.z - 0.5) * 0.35, 0.0, 1.0);
+  vec3 base = mix(vec3(0.04, 0.16, 0.03), mix(vec3(0.55, 0.98, 0.16), vec3(0.95, 0.92, 0.26), tone), t);
+  // the style patch's mix: a blade faces up, so N.L is the sun's height, times its shadow
+  vGrass = mix(base * uLight, base * uShade, 1.0 - smoothstep(-0.25, 1.0, uSunNdl * lit));`,
       );
+    shader.fragmentShader = "varying vec3 vGrass;\n" + shader.fragmentShader.replace("vec4 diffuseColor = vec4( diffuse, opacity );", "vec4 diffuseColor = vec4( vGrass, opacity );");
   };
   const mesh = new THREE.Mesh(geo, mat);
   mesh.frustumCulled = false;
-  mesh.receiveShadow = true;
+  // the shadow map exists after the first shadow pass and its matrix moves with the sun
+  mesh.onBeforeRender = () => {
+    uniforms.uSunShadow.value = sun.shadow.map?.depthTexture ?? null;
+    uniforms.uSunNdl.value = Math.max(0, _sunDir.subVectors(sun.position, sun.target.position).normalize().y);
+  };
   scene.add(mesh);
   return { mesh, uniforms };
 })();
@@ -2875,7 +2998,7 @@ varying float vTone;
         `#include <color_fragment>
   vec2 gUv = (vGroundXZ + uHalf) / (2.0 * uHalf);
   float soil = smoothstep(0.2, 0.75, texture2D(uMask, gUv).r);
-  diffuseColor.rgb = mix(diffuseColor.rgb, vec3(0.2, 0.28, 0.05), soil * 0.92);
+  diffuseColor.rgb = mix(diffuseColor.rgb, vec3(0.1, 0.26, 0.05), soil * 0.92);
   // tyre tracks: pressed soil turns a darker, muddy brown
   diffuseColor.rgb = mix(diffuseColor.rgb, vec3(0.11, 0.1, 0.03), smoothstep(0.05, 0.6, texture2D(uTrample, gUv).r) * soil * 0.8);`,
       );
@@ -3419,7 +3542,7 @@ canvas.addEventListener("pointermove", (e) => {
     drag.y = e.clientY;
     if (!booth.on) {
       orbit.yaw -= dx * 0.005;
-      orbit.pitch = THREE.MathUtils.clamp(orbit.pitch + dy * 0.004, 0.45, 1.15);
+      orbit.pitch = THREE.MathUtils.clamp(orbit.pitch + dy * 0.004, 0.35, 1.1);
       orbit.idle = 0;
     }
   } else if (booth.on) {
@@ -3434,7 +3557,7 @@ canvas.addEventListener(
   "wheel",
   (e) => {
     if (booth.on) return;
-    orbit.dist = THREE.MathUtils.clamp(orbit.dist * (1 + e.deltaY * 0.001), 10, 24);
+    orbit.dist = THREE.MathUtils.clamp(orbit.dist * (1 + e.deltaY * 0.001), 15, 30);
     e.preventDefault();
   },
   { passive: false },
@@ -3831,6 +3954,7 @@ const camPos = new THREE.Vector3();
 const goalTarget = new THREE.Vector3();
 const goalPos = new THREE.Vector3();
 let first = true;
+let camZoom = 1;
 
 function boothView(target, pos) {
   const aspect = camera.aspect;
@@ -3948,9 +4072,16 @@ function simulate(dt, stepPhysics) {
   booth.nextArrow.position.x = booth.nextArrow.userData.baseX + bob;
 }
 
-function frame() {
+let frameNo = 0;
+let lastFrameTime = 0;
+function frame(time) {
   timer.update();
-  const dt = Math.min(timer.getDelta(), 1 / 20);
+  const rawDt = timer.getDelta();
+  const dt = Math.min(rawDt, 1 / 20);
+  // the frame's own timestamp is aligned to the display refresh, unlike the timer's
+  if (lastFrameTime) adaptResolution((time - lastFrameTime) / 1000);
+  lastFrameTime = time;
+  if (++frameNo % 2 === 0) renderer.shadowMap.needsUpdate = true;
   simulate(dt, () => world.fixedStep(1 / 60, 3));
 
   // camera: orbit around the car, or fly to the booth
@@ -3958,8 +4089,12 @@ function frame() {
   else {
     const v = chassisBody.velocity;
     const yaw = orbit.yaw;
+    // pull back as the car speeds up (Bruno: zoom ratio -0.4 across his speed range)
+    const pull = 1 + 0.28 * THREE.MathUtils.smoothstep(Math.hypot(v.x, v.z), 3, 15);
+    camZoom += (pull - camZoom) * Math.min(1, dt * 2);
     goalTarget.set(chassisBody.position.x + THREE.MathUtils.clamp(v.x * 0.15, -2.5, 2.5), 0.8, chassisBody.position.z + THREE.MathUtils.clamp(v.z * 0.15, -2.5, 2.5));
-    goalPos.set(Math.sin(yaw) * Math.cos(orbit.pitch) * orbit.dist, Math.sin(orbit.pitch) * orbit.dist, Math.cos(yaw) * Math.cos(orbit.pitch) * orbit.dist).add(goalTarget);
+    const d = orbit.dist * camZoom;
+    goalPos.set(Math.sin(yaw) * Math.cos(orbit.pitch) * d, Math.sin(orbit.pitch) * d, Math.cos(yaw) * Math.cos(orbit.pitch) * d).add(goalTarget);
   }
   if (first) {
     camTarget.copy(goalTarget);
@@ -3979,11 +4114,27 @@ function frame() {
   sun.position.copy(camTarget).add(SUN_OFFSET);
   sun.target.position.copy(camTarget);
 
+  // shading inputs: the sun as the materials receive it, the screen size, and fog that
+  // starts and ends relative to the ground the camera can see (Bruno's fog ratios)
+  STYLE.uSun.value.copy(sun.color).multiplyScalar(sun.intensity / Math.PI);
+  renderer.getDrawingBufferSize(STYLE.uRes.value);
+  {
+    const camDist = camPos.distanceTo(camTarget);
+    const nearD = camDist * 0.77;
+    const farD = camDist * 1.52;
+    const ws = weather.state;
+    scene.fog.near = nearD + (ws.fogNear ?? 0.315) * (farD - nearD);
+    scene.fog.far = nearD + (ws.fogFar ?? 1.25) * (farD - nearD);
+  }
   updateMarkers();
   camera.updateMatrixWorld();
   updateSeeThrough();
   renderer.render(scene, camera);
 }
+// give every material in the world Bruno's shading and fog
+scene.traverse((o) => {
+  if (o.material) for (const m of [].concat(o.material)) stylize(m);
+});
 renderer.setAnimationLoop(frame);
 // the world is built: once two frames are on screen, lift the loading screen and bring in
 // the intro card
@@ -3997,7 +4148,7 @@ requestAnimationFrame(() =>
 
 window.addEventListener("resize", () => {
   camera.aspect = window.innerWidth / window.innerHeight;
-  camera.fov = camera.aspect < 0.8 ? 50 : 38;
+  camera.fov = camera.aspect < 0.8 ? 40 : 25; // a phone held upright needs a wider lens
   camera.updateProjectionMatrix();
   renderer.setSize(window.innerWidth, window.innerHeight, false);
 });
@@ -4016,4 +4167,5 @@ window.__world = { nature, trampleData, chassisBody, vehicle, keys, race, booth,
   tick(n = 1) {
     for (let i = 0; i < n; i++) simulate(1 / 60, () => world.step(1 / 60));
   },
-  trackAt, trackProject, coastDist, inShallow, channelDist, isClear, blocked, bowling, LAKE, PONDS, CAREER, career, effects, THREE, audio };
+  trackAt, trackProject, coastDist, inShallow, channelDist, isClear, blocked, bowling, LAKE, PONDS, CAREER, career, effects, THREE, audio, RES };
+if (/[?&]bench\b/.test(location.search)) import("./bench.js").then((m) => m.run(window.__world));

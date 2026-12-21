@@ -165,3 +165,24 @@ Fixed in this round:
   Sound and music switches in the top bar and the World tab, remembered per browser.
 - Loading screen (brand, a little car on a filling road, stage text), then the intro card
   arrives in steps.
+
+## Performance round (Firefox ESR 140, Intel Iris Xe, 1920x1080)
+
+Measured with `?bench` (world/bench.js: drives in circles and reports frame times to a local
+collector on port 8782; `&res=1` pins the resolution, `&aa=0|1` forces MSAA, `&grass=0.5`,
+`&gbasic=1`, `&shadow=0` isolate costs).
+
+| Setup at full resolution | fps |
+| --- | --- |
+| Before (MSAA on, per-pixel lit grass) | 32 |
+| MSAA off | 44–48 |
+| MSAA off, grass shaded per vertex | 56 |
+| MSAA off, no grass at all | 58 |
+
+- Grass is lit per vertex on an unlit material: Bruno's light/shadow-colour mix with one
+  sun-shadow lookup per blade root. Lamps no longer light the grass (the ground still does).
+- MSAA is off on integrated/mobile GPUs (WEBGL_debug_renderer_info: Intel, Mesa, Mali, ...).
+- Adaptive resolution compares the median frame time with the display refresh (taken from
+  steady seconds, snapped to common rates); the old rule (mean < 13.5 ms) could never climb
+  on a 60 Hz screen, so one slow second left the page blurry for good.
+- Shadows cost little (about 1 fps); the shadow pass already redraws only every 2nd frame.
